@@ -1,0 +1,11 @@
+{
+  "methods": [
+    {
+      "id": "github-sponsors",
+      "title": "GitHub Sponsors",
+      "description": "Donations keep development active. Sponsor Steamboat on GitHub.",
+      "href": "https://github.com/sponsors/johnmanko",
+      "action": "Sponsor on GitHub"
+    }
+  ]
+}

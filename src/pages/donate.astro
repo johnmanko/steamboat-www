@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+import donations from "../data/donations.json";
+---
+
+<Base
+  title="Donate"
+  description="Support Steamboat. Donations keep development active."
+>
+  <div class="wrap">
+    <header class="page-intro">
+      <p class="kicker">Support</p>
+      <h1>Donate</h1>
+      <p class="lede">Donations keep development active. Pick a way to contribute.</p>
+    </header>
+    <div class="donate-list">
+      {
+        donations.methods.map((method) => (
+          <article class="donate-card reveal" id={method.id}>
+            <h2>{method.title}</h2>
+            <p>{method.description}</p>
+            <a class="button" href={method.href}>
+              {method.action}
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,113 @@
+---
+import themes from "../data/themes.json";
+
+const current = themes.find((theme) => theme.id === "Steamboat") ?? themes[0];
+---
+
+<div class="theme-picker" data-theme-picker>
+  <button
+    type="button"
+    class="theme-toggle"
+    data-theme-toggle
+    aria-expanded="false"
+    aria-controls="theme-menu"
+  >
+    <span class="dots" data-theme-dots>
+      {current.swatches.slice(0, 5).map((color) => <span style={`background:${color}`} />)}
+    </span>
+    <span data-theme-label>{current.name}</span>
+  </button>
+  <div class="theme-panel" id="theme-menu" data-theme-panel hidden>
+    <input type="search" placeholder="Find a theme" aria-label="Find a theme" />
+    <ul class="theme-list">
+      {
+        themes.map((theme) => (
+          <li>
+            <button
+              type="button"
+              class:list={["theme-row", { "is-selected": theme.id === "Steamboat" }]}
+              data-theme-id={theme.id}
+              data-theme-name={theme.name}
+              aria-pressed={theme.id === "Steamboat" ? "true" : "false"}
+            >
+              <span class="swatches">
+                {theme.swatches.slice(0, 6).map((color) => <span style={`background:${color}`} />)}
+              </span>
+              <span class="name">{theme.name}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<script is:inline>
+  const root = document.querySelector("[data-theme-picker]");
+  if (root && !root.dataset.ready) {
+    root.dataset.ready = "true";
+    const themes = window.__steamboatThemes;
+    const toggle = root.querySelector("[data-theme-toggle]");
+    const panel = root.querySelector("[data-theme-panel]");
+    const label = root.querySelector("[data-theme-label]");
+    const dots = root.querySelector("[data-theme-dots]");
+    const search = root.querySelector("input");
+    const rows = [...root.querySelectorAll("[data-theme-id]")];
+
+    const paint = () => {
+      const id = document.documentElement.dataset.theme;
+      const theme = themes.find((item) => item.id === id) ?? themes[0];
+      label.textContent = theme.name;
+      dots.replaceChildren(
+        ...theme.swatches.slice(0, 5).map((color) => {
+          const dot = document.createElement("span");
+          dot.style.background = color;
+          return dot;
+        }),
+      );
+      for (const row of rows) {
+        const on = row.dataset.themeId === theme.id;
+        row.classList.toggle("is-selected", on);
+        row.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+    };
+
+    const close = () => {
+      toggle.setAttribute("aria-expanded", "false");
+      panel.hidden = true;
+    };
+
+    paint();
+    document.addEventListener("steamboat-theme", paint);
+
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", open ? "false" : "true");
+      panel.hidden = open;
+      if (!open) search.focus();
+    });
+
+    search.addEventListener("input", () => {
+      const query = search.value.trim().toLowerCase();
+      for (const row of rows) {
+        const name = row.dataset.themeName.toLowerCase();
+        row.parentElement.hidden = Boolean(query) && !name.includes(query);
+      }
+    });
+
+    for (const row of rows) {
+      row.addEventListener("click", () => {
+        window.__setSteamboatTheme(row.dataset.themeId);
+        close();
+      });
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") close();
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!root.contains(event.target)) close();
+    });
+  }
+</script>

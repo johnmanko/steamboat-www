@@ -1,0 +1,36 @@
+---
+import { docPath } from "../lib/docs";
+
+interface DocLink {
+  id: string;
+  data: { title: string };
+}
+
+interface Props {
+  prev?: DocLink;
+  next?: DocLink;
+}
+
+const { prev, next } = Astro.props;
+---
+
+<nav class="pager" aria-label="Section">
+  {
+    prev ? (
+      <a href={docPath(prev.id)}>
+        <span>Previous</span>
+        <strong>{prev.data.title}</strong>
+      </a>
+    ) : (
+      <span></span>
+    )
+  }
+  {
+    next && (
+      <a class="next" href={docPath(next.id)}>
+        <span>Next</span>
+        <strong>{next.data.title}</strong>
+      </a>
+    )
+  }
+</nav>

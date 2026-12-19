@@ -1,0 +1,73 @@
+---
+import Base from "../layouts/Base.astro";
+import { highlights } from "../data/highlights";
+---
+
+<Base
+  title="Steamboat"
+  description="Steamboat is an Android messaging app. Style and simplicity for SMS and MMS, with themes, photos, groups, and the small things that finish a thread."
+>
+  <div class="wrap">
+    <section class="hero">
+      <div class="reveal">
+        <p class="kicker">Android messaging</p>
+        <h1>Style and simplicity, for texts.</h1>
+        <p class="lede">
+          Steamboat is an Android messaging app. A plain text goes out as SMS. A photo, video, audio clip,
+          contact card, or group message goes out as MMS.
+        </p>
+        <p class="note">
+          Steamboat can tell whether RCS is registered. Android does not offer a public way to send RCS, so a
+          message from Steamboat stays SMS or MMS.
+        </p>
+        <div class="actions">
+          <a class="button" href="#highlights">See the features</a>
+          <a class="button ghost" href="/docs">Read the guide</a>
+        </div>
+      </div>
+      <figure class="clip reveal">
+        <img
+          src="/shots/thread.jpg"
+          alt="A group thread with a named message, reactions, and a photo"
+          width="1080"
+          height="1280"
+        />
+      </figure>
+    </section>
+
+    <div id="highlights">
+      {
+        highlights.map((item, index) => (
+          <section class:list={["feature", "reveal", { flip: index % 2 === 1 }]} id={item.id}>
+            <div class="feature-grid">
+              <div class="copy">
+                <p class="kicker">{item.kicker}</p>
+                <h2>{item.title}</h2>
+                <p>{item.body}</p>
+                <ul class="points">
+                  {item.points.map((point) => (
+                    <li>{point}</li>
+                  ))}
+                </ul>
+              </div>
+              <figure class="clip">
+                <img src={item.image} alt={item.alt} />
+              </figure>
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    <section class="close reveal">
+      <h2>Free software, still being built.</h2>
+      <p>
+        Steamboat is GPLv3. The source is on GitHub, and sponsorship is what keeps the work moving.
+      </p>
+      <div class="actions">
+        <a class="button" href="https://github.com/johnmanko/steamboat">View the source</a>
+        <a class="button ghost" href="/donate">Donate</a>
+      </div>
+    </section>
+  </div>
+</Base>

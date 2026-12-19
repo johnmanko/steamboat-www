@@ -1,0 +1,31 @@
+---
+import { getCollection } from "astro:content";
+import Base from "./Base.astro";
+import { docPath } from "../lib/docs";
+
+interface Props {
+  title: string;
+  description: string;
+  current: string;
+}
+
+const { title, description, current } = Astro.props;
+const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title={title} description={description}>
+  <div class="wrap doc-shell">
+    <nav class="doc-nav" aria-label="Documentation">
+      {
+        docs.map((doc) => (
+          <a href={docPath(doc.id)} aria-current={doc.id === current ? "page" : undefined}>
+            {doc.data.title}
+          </a>
+        ))
+      }
+    </nav>
+    <article class="prose">
+      <slot />
+    </article>
+  </div>
+</Base>
