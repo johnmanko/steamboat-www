@@ -9,7 +9,7 @@ npm run dev
 
 `npm run build` writes the static site to `dist/`.
 
-The site is published at [getsteamboat.app](https://getsteamboat.app). A push to `main` builds and deploys it with GitHub Pages.
+The site is published at [getsteamboat.app](https://getsteamboat.app). A push to `master` builds and deploys it with GitHub Pages.
 
 Themes in the header are the palettes shipped with the app. Steamboat is the default. The choice is stored in the browser.
 
