@@ -11,11 +11,14 @@ const current = themes.find((theme) => theme.id === "Steamboat") ?? themes[0];
     data-theme-toggle
     aria-expanded="false"
     aria-controls="theme-menu"
+    aria-label={`Theme: ${current.name}`}
   >
     <span class="dots" data-theme-dots>
       {current.swatches.slice(0, 5).map((color) => <span style={`background:${color}`} />)}
     </span>
-    <span data-theme-label>{current.name}</span>
+    <span class="theme-name" data-theme-label>
+      <span>{current.name}</span>
+    </span>
   </button>
   <div class="theme-panel" id="theme-menu" data-theme-panel hidden>
     <input type="search" placeholder="Find a theme" aria-label="Find a theme" />
@@ -33,7 +36,9 @@ const current = themes.find((theme) => theme.id === "Steamboat") ?? themes[0];
               <span class="swatches">
                 {theme.swatches.slice(0, 6).map((color) => <span style={`background:${color}`} />)}
               </span>
-              <span class="name">{theme.name}</span>
+              <span class="theme-name name">
+                <span>{theme.name}</span>
+              </span>
             </button>
           </li>
         ))
@@ -53,11 +58,35 @@ const current = themes.find((theme) => theme.id === "Steamboat") ?? themes[0];
     const dots = root.querySelector("[data-theme-dots]");
     const search = root.querySelector("input");
     const rows = [...root.querySelectorAll("[data-theme-id]")];
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const fitName = (box) => {
+      const text = box.querySelector("span");
+      if (!text) return;
+      box.classList.remove("is-overflowing");
+      box.style.removeProperty("--scroll-shift");
+      box.style.removeProperty("--scroll-duration");
+      const overflow = text.scrollWidth - box.clientWidth;
+      if (overflow <= 1) return;
+      if (reduceMotion.matches) {
+        box.classList.add("is-scrollable");
+        return;
+      }
+      box.classList.remove("is-scrollable");
+      box.style.setProperty("--scroll-shift", `${overflow}px`);
+      box.style.setProperty("--scroll-duration", `${Math.max(4, overflow / 18)}s`);
+      box.classList.add("is-overflowing");
+    };
+
+    const fitNames = () => {
+      root.querySelectorAll(".theme-name").forEach(fitName);
+    };
 
     const paint = () => {
       const id = document.documentElement.dataset.theme;
       const theme = themes.find((item) => item.id === id) ?? themes[0];
-      label.textContent = theme.name;
+      label.querySelector("span").textContent = theme.name;
+      toggle.setAttribute("aria-label", `Theme: ${theme.name}`);
       dots.replaceChildren(
         ...theme.swatches.slice(0, 5).map((color) => {
           const dot = document.createElement("span");
@@ -70,6 +99,19 @@ const current = themes.find((theme) => theme.id === "Steamboat") ?? themes[0];
         row.classList.toggle("is-selected", on);
         row.setAttribute("aria-pressed", on ? "true" : "false");
       }
+      fitNames();
+    };
+
+    const placePanel = () => {
+      const width = Math.min(352, window.innerWidth - 24);
+      const rect = toggle.getBoundingClientRect();
+      let left = rect.right - width;
+      left = Math.max(12, Math.min(left, window.innerWidth - width - 12));
+      panel.style.position = "fixed";
+      panel.style.top = `${Math.round(rect.bottom + 8)}px`;
+      panel.style.left = `${Math.round(left)}px`;
+      panel.style.right = "auto";
+      panel.style.width = `${Math.round(width)}px`;
     };
 
     const close = () => {
@@ -84,7 +126,11 @@ const current = themes.find((theme) => theme.id === "Steamboat") ?? themes[0];
       const open = toggle.getAttribute("aria-expanded") === "true";
       toggle.setAttribute("aria-expanded", open ? "false" : "true");
       panel.hidden = open;
-      if (!open) search.focus();
+      if (!open) {
+        placePanel();
+        search.focus();
+        fitNames();
+      }
     });
 
     search.addEventListener("input", () => {
@@ -93,6 +139,7 @@ const current = themes.find((theme) => theme.id === "Steamboat") ?? themes[0];
         const name = row.dataset.themeName.toLowerCase();
         row.parentElement.hidden = Boolean(query) && !name.includes(query);
       }
+      fitNames();
     });
 
     for (const row of rows) {
@@ -109,5 +156,13 @@ const current = themes.find((theme) => theme.id === "Steamboat") ?? themes[0];
     document.addEventListener("click", (event) => {
       if (!root.contains(event.target)) close();
     });
+
+    window.addEventListener("resize", () => {
+      fitNames();
+      if (!panel.hidden) placePanel();
+    });
+    window.addEventListener("scroll", () => {
+      if (!panel.hidden) placePanel();
+    }, { passive: true });
   }
 </script>

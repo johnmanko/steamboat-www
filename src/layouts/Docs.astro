@@ -15,6 +15,18 @@ const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.
 
 <Base title={title} description={description}>
   <div class="wrap doc-shell">
+    <label class="doc-select">
+      <span>Documentation</span>
+      <select data-doc-select>
+        {
+          docs.map((doc) => (
+            <option value={docPath(doc.id)} selected={doc.id === current}>
+              {doc.data.title}
+            </option>
+          ))
+        }
+      </select>
+    </label>
     <nav class="doc-nav" aria-label="Documentation">
       {
         docs.map((doc) => (
@@ -29,3 +41,13 @@ const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.
     </article>
   </div>
 </Base>
+
+<script is:inline>
+  const select = document.querySelector("[data-doc-select]");
+  if (select && !select.dataset.ready) {
+    select.dataset.ready = "true";
+    select.addEventListener("change", () => {
+      if (select.value) window.location.href = select.value;
+    });
+  }
+</script>
