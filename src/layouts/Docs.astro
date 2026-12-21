@@ -11,22 +11,44 @@ interface Props {
 
 const { title, description, current } = Astro.props;
 const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
+const currentDoc = docs.find((doc) => doc.id === current) ?? docs[0];
 ---
 
 <Base title={title} description={description}>
   <div class="wrap doc-shell">
-    <label class="doc-select">
-      <span>Documentation</span>
-      <select data-doc-select>
-        {
-          docs.map((doc) => (
-            <option value={docPath(doc.id)} selected={doc.id === current}>
-              {doc.data.title}
-            </option>
-          ))
+    <div class="doc-picker" data-doc-picker>
+      <span class="doc-picker-label" id="doc-picker-label">Documentation</span>
+      <button
+        type="button"
+        class="doc-toggle"
+        data-doc-toggle
+        aria-expanded="false"
+        aria-controls="doc-menu"
+        aria-labelledby="doc-picker-label doc-toggle-title"
+      >
+        <span id="doc-toggle-title">{currentDoc.data.title}</span>
+        <span class="doc-toggle-caret" aria-hidden="true"></span>
+      </button>
+      <div class="doc-panel" id="doc-menu" data-doc-panel hidden>
+        <nav aria-label="Documentation pages">
+          {
+            docs.map((doc) => (
+              <a href={docPath(doc.id)} aria-current={doc.id === current ? "page" : undefined}>
+                {doc.data.title}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </div>
+    <noscript>
+      <style>
+        @media (max-width: 860px) {
+          .doc-picker { display: none; }
+          .doc-nav { display: flex; position: static; max-height: none; }
         }
-      </select>
-    </label>
+      </style>
+    </noscript>
     <nav class="doc-nav" aria-label="Documentation">
       {
         docs.map((doc) => (
@@ -40,14 +62,73 @@ const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.
       <slot />
     </article>
   </div>
-</Base>
 
 <script is:inline>
-  const select = document.querySelector("[data-doc-select]");
-  if (select && !select.dataset.ready) {
-    select.dataset.ready = "true";
-    select.addEventListener("change", () => {
-      if (select.value) window.location.href = select.value;
+  (() => {
+    const picker = document.querySelector("[data-doc-picker]");
+    if (!picker || picker.dataset.ready) return;
+    picker.dataset.ready = "true";
+    const toggle = picker.querySelector("[data-doc-toggle]");
+    const panel = picker.querySelector("[data-doc-panel]");
+    const currentLink = panel.querySelector("[aria-current='page']");
+
+    const placePanel = () => {
+      const width = Math.min(toggle.getBoundingClientRect().width, window.innerWidth - 24);
+      const rect = toggle.getBoundingClientRect();
+      let left = rect.left;
+      left = Math.max(12, Math.min(left, window.innerWidth - width - 12));
+      const spaceBelow = window.innerHeight - rect.bottom - 16;
+      const spaceAbove = rect.top - 16;
+      const openUp = spaceBelow < 180 && spaceAbove > spaceBelow;
+      panel.style.position = "fixed";
+      panel.style.left = `${Math.round(left)}px`;
+      panel.style.right = "auto";
+      panel.style.width = `${Math.round(width)}px`;
+      panel.style.maxHeight = `${Math.round(Math.max(140, openUp ? spaceAbove : spaceBelow))}px`;
+      if (openUp) {
+        panel.style.top = "auto";
+        panel.style.bottom = `${Math.round(window.innerHeight - rect.top + 8)}px`;
+      } else {
+        panel.style.bottom = "auto";
+        panel.style.top = `${Math.round(rect.bottom + 8)}px`;
+      }
+    };
+
+    const close = () => {
+      toggle.setAttribute("aria-expanded", "false");
+      panel.hidden = true;
+    };
+
+    const open = () => {
+      toggle.setAttribute("aria-expanded", "true");
+      panel.hidden = false;
+      placePanel();
+      (currentLink ?? panel.querySelector("a"))?.focus();
+    };
+
+    toggle.addEventListener("click", () => {
+      if (toggle.getAttribute("aria-expanded") === "true") close();
+      else open();
     });
-  }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !panel.hidden) {
+        close();
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!picker.contains(event.target)) close();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.matchMedia("(min-width: 861px)").matches) close();
+      else if (!panel.hidden) placePanel();
+    });
+    window.addEventListener("scroll", () => {
+      if (!panel.hidden) placePanel();
+    }, { passive: true });
+  })();
 </script>
+</Base>

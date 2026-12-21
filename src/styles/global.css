@@ -497,8 +497,91 @@ h1 {
   color: var(--muted);
 }
 
-.doc-select {
+.doc-picker {
   display: none;
+  position: relative;
+  gap: 0.35rem;
+}
+
+.doc-picker-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.doc-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.8rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.doc-toggle span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-toggle:hover,
+.doc-toggle[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+
+.doc-toggle-caret {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.12rem) rotate(45deg);
+}
+
+.doc-toggle[aria-expanded="true"] .doc-toggle-caret {
+  transform: translateY(0.12rem) rotate(225deg);
+}
+
+.doc-panel {
+  z-index: 30;
+  padding: 0.45rem;
+  overflow: auto;
+  border-radius: 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  background: color-mix(in srgb, var(--wash-mid) 92%, var(--surface));
+  box-shadow: var(--shadow);
+}
+
+.doc-panel nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.doc-panel a {
+  display: block;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.7rem;
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.doc-panel a:hover,
+.doc-panel a[aria-current="page"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 .doc-shell {
@@ -809,29 +892,8 @@ h1 {
     gap: 1.2rem;
   }
 
-  .doc-select {
+  .doc-picker {
     display: grid;
-    gap: 0.35rem;
-  }
-
-  .doc-select span {
-    color: var(--muted);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .doc-select select {
-    width: 100%;
-    max-width: 100%;
-    min-height: 2.8rem;
-    padding: 0.55rem 0.8rem;
-    border-radius: 0.8rem;
-    border: 1px solid var(--outline);
-    background: var(--surface);
-    color: var(--ink);
-    font: inherit;
   }
 
   .doc-nav {
